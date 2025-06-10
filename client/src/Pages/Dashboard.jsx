@@ -116,193 +116,209 @@ const Dashboard = () => {
           </Typography>
 
           <form onSubmit={handleSubmit}>
-            <Grid container spacing={3}>
-              <Grid item xs={12} sm={6}>
-                <TextField
-                  fullWidth
-                  label="Nom"
-                  name="nom"
-                  variant="outlined"
-                  onChange={handleInputChange}
-                  required
-                />
+            {/* Section des champs de saisie */}
+            <div>
+              <Grid container spacing={3}>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    fullWidth
+                    label="Nom"
+                    name="nom"
+                    variant="outlined"
+                    onChange={handleInputChange}
+                    required
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    fullWidth
+                    label="Magasin"
+                    name="poid"
+                    variant="outlined"
+                    onChange={handleInputChange}
+                    required
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    fullWidth
+                    label="Volume"
+                    name="volume"
+                    variant="outlined"
+                    onChange={handleInputChange}
+                    required
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    fullWidth
+                    label="Provenance"
+                    name="provenence"
+                    variant="outlined"
+                    onChange={handleInputChange}
+                    required
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    fullWidth
+                    label="Estimated Time"
+                    name="estimateTime"
+                    type="datetime-local"
+                    InputLabelProps={{ shrink: true }}
+                    variant="outlined"
+                    onChange={handleInputChange}
+                    required
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    fullWidth
+                    label="Arrived Time"
+                    name="arrivedTime"
+                    type="datetime-local"
+                    InputLabelProps={{ shrink: true }}
+                    variant="outlined"
+                    onChange={handleInputChange}
+                    required
+                  />
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    fullWidth
+                    label="Booking date"
+                    name="bookingDate"
+                    type="datetime-local"
+                    InputLabelProps={{ shrink: true }}
+                    variant="outlined"
+                    onChange={handleInputChange}
+                    required
+                  />
+                </Grid>
               </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField
-                  fullWidth
-                  label="Magasin"
-                  name="poid"
-                  variant="outlined"
-                  onChange={handleInputChange}
-                  required
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField
-                  fullWidth
-                  label="Volume"
-                  name="volume"
-                  variant="outlined"
-                  onChange={handleInputChange}
-                  required
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField
-                  fullWidth
-                  label="Provenance"
-                  name="provenence"
-                  variant="outlined"
-                  onChange={handleInputChange}
-                  required
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField
-                  fullWidth
-                  label="Estimated Time"
-                  name="estimateTime"
-                  type="datetime-local"
-                  InputLabelProps={{ shrink: true }}
-                  variant="outlined"
-                  onChange={handleInputChange}
-                  required
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField
-                  fullWidth
-                  label="Arrived Time"
-                  name="arrivedTime"
-                  type="datetime-local"
-                  InputLabelProps={{ shrink: true }}
-                  variant="outlined"
-                  onChange={handleInputChange}
-                  required
-                />
-              </Grid>
+            </div>
 
-              <Grid item xs={12}>
-                <Divider sx={{ my: 2 }} />
-                <Typography variant="h6" sx={{ mb: 2 }}>
-                  Document Uploads
-                </Typography>
-              </Grid>
+            {/* Section des documents uploads - séparée */}
+            <div style={{ marginTop: '40px' }}>
+              <Typography variant="h6" sx={{ mb: 3 }}>
+                Document Uploads
+              </Typography>
+              
+              <Grid container spacing={3}>
+                <Grid item xs={12} md={4}>
+                  <Card variant="outlined" sx={{ height: "100%" }}>
+                    <CardContent>
+                      <Typography variant="subtitle1" gutterBottom>
+                        BL (PDF)
+                      </Typography>
+                      <Typography variant="caption" display="block" gutterBottom>
+                        {fileNames.bielle}
+                      </Typography>
+                      <Button
+                        component="label"
+                        variant="contained"
+                        startIcon={<CloudUploadIcon />}
+                        sx={{ mt: 1 }}
+                      >
+                        Upload
+                        <VisuallyHiddenInput
+                          type="file"
+                          name="bielle"
+                          accept="application/pdf"
+                          onChange={handleFileChange}
+                        />
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </Grid>
 
-              <Grid item xs={12} md={4}>
-                <Card variant="outlined" sx={{ height: "100%" }}>
-                  <CardContent>
-                    <Typography variant="subtitle1" gutterBottom>
-                      BL (PDF)
-                    </Typography>
-                    <Typography variant="caption" display="block" gutterBottom>
-                      {fileNames.bielle}
-                    </Typography>
-                    <Button
-                      component="label"
-                      variant="contained"
-                      startIcon={<CloudUploadIcon />}
-                      sx={{ mt: 1 }}
-                    >
-                      Upload
-                      <VisuallyHiddenInput
-                        type="file"
-                        name="bielle"
-                        accept="application/pdf"
-                        onChange={handleFileChange}
-                      />
-                    </Button>
-                  </CardContent>
-                </Card>
-              </Grid>
+                <Grid item xs={12} md={4}>
+                  <Card variant="outlined" sx={{ height: "100%" }}>
+                    <CardContent>
+                      <Typography variant="subtitle1" gutterBottom>
+                        Facture (PDF)
+                      </Typography>
+                      <Typography variant="caption" display="block" gutterBottom>
+                        {fileNames.facture}
+                      </Typography>
+                      <Button
+                        component="label"
+                        variant="contained"
+                        startIcon={<CloudUploadIcon />}
+                        sx={{ mt: 1 }}
+                      >
+                        Upload
+                        <VisuallyHiddenInput
+                          type="file"
+                          name="facture"
+                          accept="application/pdf"
+                          onChange={handleFileChange}
+                        />
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </Grid>
 
-              <Grid item xs={12} md={4}>
-                <Card variant="outlined" sx={{ height: "100%" }}>
-                  <CardContent>
-                    <Typography variant="subtitle1" gutterBottom>
-                      Facture (PDF)
-                    </Typography>
-                    <Typography variant="caption" display="block" gutterBottom>
-                      {fileNames.facture}
-                    </Typography>
-                    <Button
-                      component="label"
-                      variant="contained"
-                      startIcon={<CloudUploadIcon />}
-                      sx={{ mt: 1 }}
-                    >
-                      Upload
-                      <VisuallyHiddenInput
-                        type="file"
-                        name="facture"
-                        accept="application/pdf"
-                        onChange={handleFileChange}
-                      />
-                    </Button>
-                  </CardContent>
-                </Card>
+                <Grid item xs={12} md={4}>
+                  <Card variant="outlined" sx={{ height: "100%" }}>
+                    <CardContent sx={{ p: 2 }}>
+                      <Typography variant="body2" sx={{ fontWeight: "medium" }}>
+                        Packing List (PDF)
+                      </Typography>
+                      <Typography
+                        variant="caption"
+                        display="block"
+                        sx={{ mt: 0.5, fontSize: "0.7rem" }}
+                      >
+                        {fileNames.packingListe}
+                      </Typography>
+                      <Button
+                        component="label"
+                        variant="contained"
+                        size="small"
+                        startIcon={<CloudUploadIcon fontSize="small" />}
+                        sx={{ mt: 1, py: 0.5 }}
+                      >
+                        Upload
+                        <VisuallyHiddenInput
+                          type="file"
+                          name="packingListe"
+                          accept="application/pdf"
+                          onChange={handleFileChange}
+                        />
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </Grid>
               </Grid>
+            </div>
 
-              <Grid item xs={12} md={4}>
-                <Card variant="outlined" sx={{ height: "100%" }}>
-                  <CardContent sx={{ p: 2 }}>
-                    <Typography variant="body2" sx={{ fontWeight: "medium" }}>
-                      Packing List (PDF)
-                    </Typography>
-                    <Typography
-                      variant="caption"
-                      display="block"
-                      sx={{ mt: 0.5, fontSize: "0.7rem" }}
-                    >
-                      {fileNames.packingListe}
-                    </Typography>
-                    <Button
-                      component="label"
-                      variant="contained"
-                      size="small"
-                      startIcon={<CloudUploadIcon fontSize="small" />}
-                      sx={{ mt: 1, py: 0.5 }}
-                    >
-                      Upload
-                      <VisuallyHiddenInput
-                        type="file"
-                        name="packingListe"
-                        accept="application/pdf"
-                        onChange={handleFileChange}
-                      />
-                    </Button>
-                  </CardContent>
-                </Card>
-              </Grid>
-
-              <Grid item xs={12} sx={{ mt: 3, textAlign: "center" }}>
-                {user?.role === "comercial" && (
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    size="large"
-                    color="primary"
-                    startIcon={<AddCircleIcon />}
-                    sx={{ border: "1px solid blue" }}
-                  >
-                    Ajouter
-                  </Button>
-                )}
-              </Grid>
-              <Grid item xs={12} sx={{ mt: 3, textAlign: "center" }}>
+            {/* Section des boutons */}
+            <div style={{ marginTop: '30px', textAlign: 'center' }}>
+              {user?.role === "comercial" && (
                 <Button
-                  variant="outlined"
+                  type="submit"
+                  variant="contained"
                   size="large"
-                  onClick={() => navigate("/dataComList")}
-                  sx={{
-                    border: "1px solid #1976d2",
-                    color: "#1976d2",
-                  }}
+                  color="primary"
+                  startIcon={<AddCircleIcon />}
+                  sx={{ border: "1px solid blue", mr: 2 }}
                 >
-                  Go to DataCom List
+                  Ajouter
                 </Button>
-              </Grid>
-            </Grid>
+              )}
+              <Button
+                variant="outlined"
+                size="large"
+                onClick={() => navigate("/dataComList")}
+                sx={{
+                  border: "1px solid #1976d2",
+                  color: "#1976d2",
+                }}
+              >
+                Go to DataCom List
+              </Button>
+            </div>
           </form>
         </Paper>
       </Container>

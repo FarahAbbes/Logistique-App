@@ -135,6 +135,7 @@ dataComRouter.post(
         provenence,
         estimateTime,
         arrivedTime,
+        bookingDate // Assuming these fields are also part of the request body
       } = req.body;
 
       const newDataCom = new DataCom({
@@ -145,6 +146,7 @@ dataComRouter.post(
         provenence,
         estimateTime,
         arrivedTime,
+         bookingDate ,
         bielle: req.files.bielle
           ? `/uploads/${req.files.bielle[0].filename}`
           : "",

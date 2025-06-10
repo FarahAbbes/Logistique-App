@@ -25,6 +25,7 @@ import {
   Box,
   Chip,
   Divider,
+  Grid,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import SaveIcon from "@mui/icons-material/Save";
@@ -34,6 +35,7 @@ import GetAppIcon from "@mui/icons-material/GetApp";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
+import EditIcon from "@mui/icons-material/Edit";
 import { set } from "mongoose";
 
 const DataComList = ({ refresh, setRefresh }) => {
@@ -49,9 +51,19 @@ const DataComList = ({ refresh, setRefresh }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
   const [isViewCommentModalOpen, setIsViewCommentModalOpen] = useState(false);
+  const [isEditDataModalOpen, setIsEditDataModalOpen] = useState(false);
   const [rejectComment, setRejectComment] = useState("");
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [currentComment, setCurrentComment] = useState("");
+  const [editFormData, setEditFormData] = useState({
+    nom: "",
+    volume: "",
+    provenence: "",
+    poid: "",
+    estimateTime: "",
+    arrivedTime: "",
+    bookingDate: "",
+  });
 
   const calculateTimeRemaining = (arrivalDate) => {
     const now = new Date();
@@ -105,9 +117,59 @@ const DataComList = ({ refresh, setRefresh }) => {
     setIsModalOpen(true);
   };
 
+  const handleEditData = (item) => {
+    setSelectedItemId(item._id);
+    setEditFormData({
+      nom: item.nom || "",
+      volume: item.volume || "",
+      provenence: item.provenence || "",
+      poid: item.poid || "",
+      estimateTime: item.estimateTime ? new Date(item.estimateTime).toISOString().slice(0, 16) : "",
+      arrivedTime: item.arrivedTime ? new Date(item.arrivedTime).toISOString().slice(0, 16) : "",
+      bookingDate: item.bookingDate ? new Date(item.bookingDate).toISOString().slice(0, 16) : "",
+    });
+    setIsEditDataModalOpen(true);
+  };
+
+  const handleEditFormChange = (e) => {
+    const { name, value } = e.target;
+    setEditFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleSaveEditData = async () => {
+    try {
+      await dispatch(update({
+        id: selectedItemId,
+        fields: editFormData
+      })).unwrap();
+      setRefresh(!refresh);
+      setIsEditDataModalOpen(false);
+      setSelectedItemId(null);
+    } catch (error) {
+      console.error("Failed to update data:", error);
+    }
+  };
+
   const handleCancel = () => {
     setIsModalOpen(false);
     setEditingRow(null);
+  };
+
+  const handleCancelEditData = () => {
+    setIsEditDataModalOpen(false);
+    setSelectedItemId(null);
+    setEditFormData({
+      nom: "",
+      volume: "",
+      provenence: "",
+      poid: "",
+      estimateTime: "",
+      arrivedTime: "",
+      bookingDate: "",
+    });
   };
 
   const handleSave = async (id) => {
@@ -125,18 +187,17 @@ const DataComList = ({ refresh, setRefresh }) => {
       console.error("Update failed:", error);
     }
   };
+  
   const handleDelete = async (id) => {
     try {
-      // Assurez-vous que l'ID est une chaîne
-      console.log("ID to delete:", id); // Vérifiez ce qui est passé
-      await dispatch(deleteDataCom(id)).unwrap() // Envoi direct de l'ID
+      console.log("ID to delete:", id);
+      await dispatch(deleteDataCom(id)).unwrap()
       await dispatch(getAllDataComs());
       window.location.reload();
     } catch (error) {
       console.error("Échec de la suppression:", error);
     }
   };
-  
   
   const handleOpenRejectModal = (id) => {
     setSelectedItemId(id);
@@ -266,15 +327,14 @@ const DataComList = ({ refresh, setRefresh }) => {
                 <TableCell sx={{ fontWeight: "bold" }}>Packing List</TableCell>
                 <TableCell sx={{ fontWeight: "bold" }}>ETD</TableCell>
                 <TableCell sx={{ fontWeight: "bold" }}>ETA</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>Date de booking</TableCell>
                 <TableCell sx={{ fontWeight: "bold" }}>
                   Préavis d'arriver
                 </TableCell>
                 <TableCell sx={{ fontWeight: "bold" }}>
-                  Avis d'arriver
+                  Avis d'arriver
                 </TableCell>
-               
-                  <TableCell sx={{ fontWeight: "bold" }}>Actions</TableCell>
-                
+                <TableCell sx={{ fontWeight: "bold" }}>Actions</TableCell>
               </TableRow>
             </TableHead>
 
@@ -369,7 +429,7 @@ const DataComList = ({ refresh, setRefresh }) => {
                                             res.meta.requestStatus ===
                                             "fulfilled"
                                           ) {
-                                            setRefresh(!refresh); // utile si tu veux aussi garder le re-render local
+                                            setRefresh(!refresh);
                                             window.location.reload();
                                           }
                                         })
@@ -435,7 +495,12 @@ const DataComList = ({ refresh, setRefresh }) => {
                           )}
                         </Box>
                       </TableCell>
-
+                      <TableCell>
+                        {item.bookingDate 
+                          ? new Date(item.bookingDate).toLocaleDateString()
+                          : "-"
+                        }
+                      </TableCell>
                       <TableCell>
                         {renderDocumentButtons(
                           item.preavisDarriver,
@@ -451,38 +516,48 @@ const DataComList = ({ refresh, setRefresh }) => {
                         )}
                       </TableCell>
 
-                      {user?.role === "magasin" && (
-                        <TableCell>
-                          <Button
-                            variant="contained"
-                            size="small"
-                            color="primary"
-                            onClick={() => handleEdit(item._id)}
-                            sx={{ textTransform: "none", py: 0.5 }}
-                          >
-                            Modifier
-                          </Button>
-                        </TableCell>
-                      )}
-                      {user?.role === "comercial" && (
-                        <TableCell>
-                          <button
-                            variant="contained"
-                            size="small"
-                            color="primary"
-                            onClick={() =>{ handleDelete(item._id);
-                              setTimeout(() => {
-                                window.location.reload();
-
-                              }, 500);
-                            }}
-                            sx={{ textTransform: "none", py: 0.5 }}
-                          >
-                            <CancelIcon style={{fill:"red"}}/>
-
-                          </button>
-                        </TableCell>
-                      )}
+                      <TableCell>
+                        <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
+                          {user?.role === "magasin" && (
+                            <Button
+                              variant="contained"
+                              size="small"
+                              color="primary"
+                              onClick={() => handleEdit(item._id)}
+                              sx={{ textTransform: "none", py: 0.5 }}
+                            >
+                              Modifier
+                            </Button>
+                          )}
+                          
+                          {user?.role === "comercial" && (
+                            <>
+                              <IconButton
+                                size="small"
+                                color="primary"
+                                onClick={() => handleEditData(item)}
+                                title="Modifier les données"
+                              >
+                                <EditIcon fontSize="small" />
+                              </IconButton>
+                              
+                              <IconButton
+                                size="small"
+                                color="error"
+                                onClick={() =>{ 
+                                  handleDelete(item._id);
+                                  setTimeout(() => {
+                                    window.location.reload();
+                                  }, 500);
+                                }}
+                                title="Supprimer"
+                              >
+                                <CancelIcon fontSize="small" />
+                              </IconButton>
+                            </>
+                          )}
+                        </Box>
+                      </TableCell>
                     </TableRow>
                   );
                 })
@@ -551,6 +626,134 @@ const DataComList = ({ refresh, setRefresh }) => {
           </Button>
           <Button
             onClick={() => handleSave(editingRow)}
+            color="primary"
+            variant="contained"
+            startIcon={<SaveIcon />}
+          >
+            Enregistrer
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Modal for editing data */}
+      <Dialog
+        open={isEditDataModalOpen}
+        onClose={handleCancelEditData}
+        maxWidth="md"
+        fullWidth
+      >
+        <DialogTitle
+          sx={{
+            m: 0,
+            p: 2,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <Typography variant="h6">Modifier les données</Typography>
+          <IconButton
+            aria-label="close"
+            onClick={handleCancelEditData}
+            sx={{ color: "gray" }}
+          >
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <Divider />
+        <DialogContent>
+          <Grid container spacing={2} sx={{ mt: 1 }}>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                fullWidth
+                label="Nom"
+                name="nom"
+                value={editFormData.nom}
+                onChange={handleEditFormChange}
+                variant="outlined"
+                size="small"
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                fullWidth
+                label="Volume"
+                name="volume"
+                value={editFormData.volume}
+                onChange={handleEditFormChange}
+                variant="outlined"
+                size="small"
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                fullWidth
+                label="Provenance"
+                name="provenence"
+                value={editFormData.provenence}
+                onChange={handleEditFormChange}
+                variant="outlined"
+                size="small"
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                fullWidth
+                label="Magasin"
+                name="poid"
+                value={editFormData.poid}
+                onChange={handleEditFormChange}
+                variant="outlined"
+                size="small"
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                fullWidth
+                label="ETD (Estimated Time)"
+                name="estimateTime"
+                type="datetime-local"
+                value={editFormData.estimateTime}
+                onChange={handleEditFormChange}
+                variant="outlined"
+                size="small"
+                InputLabelProps={{ shrink: true }}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                fullWidth
+                label="ETA (Arrived Time)"
+                name="arrivedTime"
+                type="datetime-local"
+                value={editFormData.arrivedTime}
+                onChange={handleEditFormChange}
+                variant="outlined"
+                size="small"
+                InputLabelProps={{ shrink: true }}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                fullWidth
+                label="Date de booking"
+                name="bookingDate"
+                type="datetime-local"
+                value={editFormData.bookingDate}
+                onChange={handleEditFormChange}
+                variant="outlined"
+                size="small"
+                InputLabelProps={{ shrink: true }}
+              />
+            </Grid>
+          </Grid>
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={handleCancelEditData} color="inherit" variant="outlined">
+            Annuler
+          </Button>
+          <Button
+            onClick={handleSaveEditData}
             color="primary"
             variant="contained"
             startIcon={<SaveIcon />}

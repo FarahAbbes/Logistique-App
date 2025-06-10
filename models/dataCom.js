@@ -12,6 +12,8 @@ const dataComSchema = new schema({
   facture: { type: String },
   estimateTime: { type: Date },
   arrivedTime: { type: Date },
+  
+  bookingDate: { type: Date },
 
   preavisDarriver: { type: String, default: "" },
   avisDarriver: { type: String, default: "" },

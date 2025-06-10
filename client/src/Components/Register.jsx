@@ -133,6 +133,9 @@ const Register = ({ show, setShow }) => {
         >
           <option value="comercial">Commercial</option>
           <option value="magasin">magasin</option>
+          
+          <option value="manager">manager</option>
+          
         </select>
 
         <label>

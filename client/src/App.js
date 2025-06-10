@@ -12,6 +12,7 @@ import Reset_password from "./Pages/Reset_password";
 import Registerlogin from "./Pages/Registerlogin";
 import Dashboard from "./Pages/Dashboard";
 import DataComList from "./Pages/DataComList";
+import TrafficDashboard from "./Pages/TrafficDashboard";
 import PrivateRoute from "./Utils/PrivateRoute";
 import PrivateLoginRoutes from "./Utils/PrivateLoginRoutes";
 import { getAllDataComs } from "./redux/dataCom/dataCom";
@@ -49,6 +50,10 @@ function App() {
   // Declaration dispatch
   const dispatch = useDispatch();
 
+  // Déclaration des sélecteurs Redux AVANT les useEffect
+  const users = useSelector((state) => state.user?.users);
+  const user = useSelector((state) => state.user?.user);
+
   // useEffect & dispatch to get data
   useEffect(() => {
     if (isAuth) {
@@ -58,12 +63,17 @@ function App() {
     dispatch(getAllDataComs());
   }, [dispatch, refresh]);
 
+  // Navigation automatique selon le rôle après connexion
+  useEffect(() => {
+    if (user?.role === "manager") {
+      navigate("/dashboard-traffic");
+    }
+  }, [user, navigate]);
+
   const handleLogout = () => {
     dispatch(logout());
     navigate("/");
   };
-  const users = useSelector((state) => state.user?.users);
-  const user = useSelector((state) => state.user?.user);
 
   console.log(users, "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh");
 
@@ -90,13 +100,26 @@ function App() {
                 </Typography>
               )}
 
-              <Typography
-                onClick={() => navigate("/dataComList")}
-                variant="subtitle1"
-                sx={{ mr: 2 }}
-              >
-                Liste
-              </Typography>
+              {user?.role === "manager" && (
+                <Typography
+                  onClick={() => navigate("/dashboard-traffic")}
+                  variant="subtitle1"
+                  sx={{ mr: 2 }}
+                >
+                  Dashboard Traffic
+                </Typography>
+              )}
+
+              {/* Afficher "Liste" seulement pour commercial et magasin */}
+              {(user?.role === "comercial" || user?.role === "magasin") && (
+                <Typography
+                  onClick={() => navigate("/dataComList")}
+                  variant="subtitle1"
+                  sx={{ mr: 2 }}
+                >
+                  Liste
+                </Typography>
+              )}
             </Box>
             <Typography
               variant="h6"
@@ -123,27 +146,33 @@ function App() {
       )}
       <div className="app">
         <Routes>
-        <Route path="/forgotpassword" element={<Forgotpassword />} />
-        <Route path="/reset-password/:token" element={<Reset_password />} />
+          <Route path="/forgotpassword" element={<Forgotpassword />} />
+          <Route path="/reset-password/:token" element={<Reset_password />} />
           
-            <Route path="/" element={<Registerlogin />} />
-            
+          <Route path="/" element={<Registerlogin />} />
           
           <Route element={<PrivateRoute />}>
             {user?.role === "comercial" && (
               <Route path="/dashboard" element={<Dashboard />} />
             )}
-            <Route
-              path="/dataComList"
-              element={
-                <DataComList
-                  user={user}
-                  setRefresh={setRefresh}
-                  refresh={refresh}
-                />
-              }
-            />{" "}
             
+            {user?.role === "manager" && (
+              <Route path="/dashboard-traffic" element={<TrafficDashboard />} />
+            )}
+            
+            {/* Route DataComList accessible seulement pour commercial et magasin */}
+            {(user?.role === "comercial" || user?.role === "magasin") && (
+              <Route
+                path="/dataComList"
+                element={
+                  <DataComList
+                    user={user}
+                    setRefresh={setRefresh}
+                    refresh={refresh}
+                  />
+                }
+              />
+            )}
           </Route>
         </Routes>
       </div>
