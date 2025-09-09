@@ -763,16 +763,16 @@ const TrafficDashboard = () => {
               <div className="stats-list">
                 <div className="stats-item">
                   <span className="stats-label">Objectif mensuel</span>
-                  <span className="stats-value">100</span>
+                  <span className="stats-value">20</span>
                 </div>
                 <div className="stats-item">
                   <span className="stats-label">Réalisé</span>
-                  <span className="stats-value green">{Math.round((averageBookings/100)*100)}%</span>
+                  <span className="stats-value green">{Math.round((averageBookings/20)*100)}%</span>
                 </div>
                 <div className="progress-bar">
                   <div 
                     className="progress-fill"
-                    style={{width: `${Math.min((averageBookings/100)*100, 100)}%`}}
+                    style={{width: `${Math.min((averageBookings/20)*100, 100)}%`}}
                   ></div>
                 </div>
               </div>
